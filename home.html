@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>綱要計畫工作交接手冊</title>
+    <script src="auth.js"></script>
+    <script>requireAuth();</script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Microsoft JhengHei', 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0F2854 0%, #1C4D8D 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        /* Scroll Progress Bar */
+        .progress-bar {
+            position: fixed; top: 0; left: 0;
+            height: 4px; background: #BDE8F5;
+            z-index: 1000; transition: width 0.3s;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 50px;
+            animation: fadeInDown 0.8s ease;
+        }
+        .header h1 {
+            font-size: 2.8em;
+            margin-bottom: 12px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        .header .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        .header .meta {
+            margin-top: 16px;
+            font-size: 0.95em;
+            opacity: 0.75;
+        }
+
+        /* Project Banner */
+        .project-banner {
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 28px 32px;
+            color: white;
+            margin-bottom: 20px;
+            animation: fadeInUp 0.8s ease 0.2s both;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .project-banner .project-label {
+            font-size: 0.8em;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            opacity: 0.6;
+            margin-bottom: 10px;
+        }
+        .project-banner .project-name {
+            font-size: 1.15em;
+            font-weight: bold;
+            line-height: 1.6;
+        }
+        .project-banner .project-name span {
+            display: inline-block;
+            background: rgba(73,136,196,0.25);
+            padding: 4px 14px;
+            border-radius: 8px;
+            margin: 4px 6px 4px 0;
+            border: 1px solid rgba(73,136,196,0.3);
+        }
+
+        /* Info Banner */
+        .info-banner {
+            background: rgba(255,255,255,0.12);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 24px 32px;
+            color: white;
+            margin-bottom: 40px;
+            display: flex;
+            gap: 40px;
+            flex-wrap: wrap;
+            animation: fadeInUp 0.8s ease 0.3s both;
+        }
+        .info-item { flex: 1; min-width: 200px; }
+        .info-item .label {
+            font-size: 0.85em;
+            opacity: 0.7;
+            margin-bottom: 4px;
+        }
+        .info-item .value {
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+
+        /* Section Title */
+        .section-title {
+            color: white;
+            font-size: 1.5em;
+            margin-bottom: 24px;
+            padding-left: 16px;
+            border-left: 4px solid #BDE8F5;
+            animation: fadeInUp 0.8s ease 0.4s both;
+        }
+
+        /* Card Grid */
+        .parts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 50px;
+            animation: fadeInUp 0.8s ease 0.5s both;
+        }
+
+        .part-card {
+            background: white;
+            border-radius: 16px;
+            padding: 28px;
+            text-decoration: none;
+            color: #333;
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+        .part-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #4988C4, #0F2854);
+        }
+        .part-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.2);
+        }
+
+        .part-card .part-number {
+            font-size: 0.8em;
+            color: #1C4D8D;
+            font-weight: bold;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .part-card h3 {
+            font-size: 1.25em;
+            margin-bottom: 10px;
+            color: #0F2854;
+        }
+        .part-card p {
+            font-size: 0.9em;
+            color: #718096;
+            line-height: 1.6;
+            flex-grow: 1;
+        }
+        .part-card .tag-row {
+            margin-top: 14px;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .tag {
+            font-size: 0.75em;
+            padding: 3px 10px;
+            border-radius: 20px;
+            background: #BDE8F5;
+            color: #1C4D8D;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            color: rgba(255,255,255,0.6);
+            padding: 30px 0;
+            font-size: 0.9em;
+            animation: fadeInUp 0.8s ease 0.6s both;
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 { font-size: 2em; }
+            .parts-grid { grid-template-columns: 1fr; }
+            .info-banner { flex-direction: column; gap: 16px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="progress-bar" id="progressBar"></div>
+
+    <div class="container">
+        <div class="header">
+            <h1>綱要計畫工作交接手冊</h1>
+            <div class="subtitle">Energy Efficiency Management Program - Handover Manual</div>
+            <div class="meta">經濟部能源署 節能組 ｜ 115 年 3 月 ｜ v1.0</div>
+        </div>
+
+        <div class="project-banner">
+            <div class="project-label">業務範疇</div>
+            <div class="project-name">
+                <span>能源效率管理與節能技術推廣輔導計畫（綱要計畫協辦）</span>
+            </div>
+        </div>
+
+        <div class="info-banner">
+            <div class="info-item">
+                <div class="label">細部計畫數</div>
+                <div class="value">19 個</div>
+            </div>
+            <div class="info-item">
+                <div class="label">檔案規模</div>
+                <div class="value">442 檔案 / 335 MB</div>
+            </div>
+            <div class="info-item">
+                <div class="label">交接日期</div>
+                <div class="value">115 年 3 月</div>
+            </div>
+        </div>
+
+        <!-- CTA -->
+        <div style="text-align:center; margin-bottom: 30px; animation: fadeInUp 0.8s ease 0.35s both;">
+            <a href="main.html" style="display:inline-block; background:rgba(255,255,255,0.15); backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,0.25); color:white; text-decoration:none; padding:14px 36px; border-radius:12px; font-size:1.05em; font-weight:600; transition: background 0.3s, transform 0.3s;"
+               onmouseover="this.style.background='rgba(255,255,255,0.25)'; this.style.transform='translateY(-2px)'"
+               onmouseout="this.style.background='rgba(255,255,255,0.15)'; this.style.transform='none'">
+                &#x1F4D6; 開啟完整導覽模式
+            </a>
+        </div>
+
+        <div class="section-title">手冊章節</div>
+
+        <div class="parts-grid">
+
+            <a class="part-card" href="Part1_業務總覽.html">
+                <div class="part-number">Part 1</div>
+                <h3>業務總覽</h3>
+                <p>計畫概述、工作區域規模與業務範疇涵蓋面向，快速建立全局觀。</p>
+                <div class="tag-row">
+                    <span class="tag">19 個細部計畫</span>
+                    <span class="tag">442 檔案</span>
+                </div>
+            </a>
+
+            <a class="part-card" href="Part2_核心業務說明.html">
+                <div class="part-number">Part 2</div>
+                <h3>核心業務說明</h3>
+                <p>九大核心業務的詳細說明：計畫書彙編、季報、意見回復、歸戶作業等。</p>
+                <div class="tag-row">
+                    <span class="tag">9 大業務</span>
+                    <span class="tag">重點章節</span>
+                </div>
+            </a>
+
+            <a class="part-card" href="Part3_年度工作時程表.html">
+                <div class="part-number">Part 3</div>
+                <h3>年度工作時程表</h3>
+                <p>月度工作時程與重要截止日，掌握全年工作循環節奏。</p>
+                <div class="tag-row">
+                    <span class="tag">12 個月</span>
+                    <span class="tag">截止日</span>
+                </div>
+            </a>
+
+            <a class="part-card" href="Part4_檔案索引對照表.html">
+                <div class="part-number">Part 4</div>
+                <h3>檔案索引對照表</h3>
+                <p>根目錄檔案、27 個資料夾對應業務一覽，及資料夾命名規則。</p>
+                <div class="tag-row">
+                    <span class="tag">34 資料夾</span>
+                    <span class="tag">命名規則</span>
+                </div>
+            </a>
+
+            <a class="part-card" href="Part5_作業流程圖.html">
+                <div class="part-number">Part 5</div>
+                <h3>作業流程圖</h3>
+                <p>PDCA 循環、季報彙編、計畫書審查、GSTP 歸戶填報、績效評估流程。</p>
+                <div class="tag-row">
+                    <span class="tag">5 張流程圖</span>
+                    <span class="tag">視覺化</span>
+                </div>
+            </a>
+
+            <a class="part-card" href="Part6_關鍵聯絡人.html">
+                <div class="part-number">Part 6</div>
+                <h3>關鍵聯絡人與單位</h3>
+                <p>內部與外部單位的角色定位、互動事項與聯絡資訊。</p>
+                <div class="tag-row">
+                    <span class="tag">內部單位</span>
+                    <span class="tag">外部單位</span>
+                </div>
+            </a>
+
+            <a class="part-card" href="Part7_常見問題FAQ.html">
+                <div class="part-number">Part 7</div>
+                <h3>常見問題 FAQ</h3>
+                <p>11 個常見問題與解答，涵蓋季報退回、資料催收、系統操作等。</p>
+                <div class="tag-row">
+                    <span class="tag">11 個 Q&A</span>
+                    <span class="tag">實務指引</span>
+                </div>
+            </a>
+
+            <a class="part-card" href="Part8_重要提醒.html">
+                <div class="part-number">Part 8</div>
+                <h3>重要提醒與工作要點</h3>
+                <p>版本管理、時程控制、數據管理與溝通協調的核心原則。</p>
+                <div class="tag-row">
+                    <span class="tag">核心原則</span>
+                    <span class="tag">工作要點</span>
+                </div>
+            </a>
+
+        </div>
+
+        <div class="footer">
+            綱要計畫工作交接手冊 &copy; 2026 ｜ 經濟部能源署 節能組 ｜ 製作日期：115 年 3 月 23 日
+        </div>
+    </div>
+
+    <script>
+        window.addEventListener('scroll', () => {
+            const scrollTop = document.documentElement.scrollTop;
+            const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const progress = scrollHeight > 0 ? (scrollTop / scrollHeight) * 100 : 0;
+            document.getElementById('progressBar').style.width = progress + '%';
+        });
+    </script>
+</body>
+</html>

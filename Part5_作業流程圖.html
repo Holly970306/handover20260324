@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Part 5 - 作業流程圖</title>
+    <link rel="stylesheet" href="shared.css">
+    <script src="auth.js"></script>
+    <script>requireAuth();</script>
+    <style>
+        .flow-chart { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:20px 0; }
+        .flow-step { background:#f8fbff; border:2px solid #4988C4; border-radius:10px; padding:12px 18px; font-size:0.9em; font-weight:600; text-align:center; min-width:110px; color:#0F2854; }
+        .flow-step.green { border-color:#48bb78; background:#f0fff4; }
+        .flow-step.orange { border-color:#ed8936; background:#fffbeb; }
+        .flow-step.purple { border-color:#805ad5; background:#f5f0ff; }
+        .flow-step.red { border-color:#e53e3e; background:#fff5f5; }
+        .flow-arrow { font-size:20px; color:#718096; font-weight:bold; }
+        @media(max-width:768px) { .flow-chart { flex-direction:column; } .flow-arrow { transform:rotate(90deg); } }
+    </style>
+</head>
+<body>
+
+    <div class="part-header">
+        <div class="part-num">Part 5</div>
+        <h1>作業流程圖</h1>
+        <p class="part-desc">
+            綱要計畫各項核心作業的流程圖解，包含年度 PDCA 循環、季報彙編流程、計畫書審查流程、GSTP 歸戶填報流程及績效評估流程。
+        </p>
+    </div>
+
+    <div class="section" id="s5-1">
+        <div class="section-number">5.1</div>
+        <h1 class="section-title">綱要計畫年度 PDCA 循環</h1>
+        <div class="flow-chart">
+            <div class="flow-step green">11-12月<br>啟動次年度彙編</div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step green">1-3月<br>計畫書修正核定</div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step">1-3月<br>作業計畫上傳</div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step orange">4月 Q1 季報</div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step orange">7月 Q2 季報</div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step orange">10月 Q3 季報</div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step orange">1月 Q4+決算</div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step purple">2-3月<br>績效報告</div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step purple">3-6月<br>委員意見回復</div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step red">12-2月<br>管制評核</div>
+        </div>
+    </div>
+
+    <div class="section" id="s5-2">
+        <div class="section-number">5.2</div>
+        <h1 class="section-title">季報彙編流程</h1>
+        <div class="flow-chart">
+            <div class="flow-step">催收初稿<br>(19個計畫)</div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step">彙整撰寫<br>季報</div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step">節能組<br>內部審查</div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step">計辦<br>審查</div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step orange">主計室<br>審查</div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step orange">秘書室<br>主秘審查</div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step green">定稿<br>簽核上傳</div>
+        </div>
+        <div class="info-box">
+            <strong>提示：</strong>主計/主秘退回時需依意見修正後重新提交，通常需 5&ndash;10 輪迭代。
+        </div>
+    </div>
+
+    <div class="section" id="s5-3">
+        <div class="section-number">5.3</div>
+        <h1 class="section-title">綱要計畫書審查流程</h1>
+        <div class="flow-chart">
+            <div class="flow-step">各計畫提交<br>所需資料表</div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step">彙整撰寫<br>初稿</div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step">送審版<br>提交</div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step">計辦<br>審查</div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step purple">主筆委員<br>評論</div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step">依意見<br>修正</div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step">高組<br>過目版</div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step green">最終<br>核定版</div>
+        </div>
+    </div>
+
+    <div class="section" id="s5-4">
+        <div class="section-number">5.4</div>
+        <h1 class="section-title">GSTP 歸戶填報流程</h1>
+        <div class="flow-chart">
+            <div class="flow-step">登入 GSTP<br>系統</div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step">進入管考<br>資料填報</div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step">填報<br>關聯子項</div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step">填報<br>經費歸戶說明</div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step orange">系統檢核<br>(可支用數=各項總和)</div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step green">送出完成</div>
+        </div>
+        <div class="warning-box">
+            <strong>注意：</strong>送出後無法再編修。如需修改，必須請部會署窗口（計辦）執行「退回總歸戶填報」。
+        </div>
+    </div>
+
+    <div class="section" id="s5-5">
+        <div class="section-number">5.5</div>
+        <h1 class="section-title">績效評估與意見回復流程</h1>
+        <div class="flow-chart">
+            <div class="flow-step red">年度結束</div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step">ISTI 編撰<br>績效報告</div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step">提交<br>書面審查</div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step">收到主筆<br>委員意見</div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step">收到其他<br>委員意見</div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step">編製<br>綜整表</div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step">逐項撰寫<br>回復</div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step green">回復完成<br>歸檔</div>
+        </div>
+    </div>
+
+    <div class="page-nav">
+        <a href="Part4_檔案索引對照表.html">&larr; Part 4 檔案索引對照表</a>
+        <a href="Part6_關鍵聯絡人.html">Part 6 關鍵聯絡人 &rarr;</a>
+    </div>
+
+</body>
+</html>

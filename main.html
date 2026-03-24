@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>綱要計畫工作交接手冊 - Navigation</title>
+    <script src="auth.js"></script>
+    <script>requireAuth();</script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Microsoft JhengHei', 'Segoe UI', sans-serif;
+            color: #333;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            width: 280px;
+            min-width: 280px;
+            height: 100vh;
+            background: #0F2854;
+            border-right: 1px solid rgba(73,136,196,0.2);
+            overflow-y: auto;
+            position: fixed;
+            left: 0;
+            top: 0;
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease;
+        }
+        .sidebar::-webkit-scrollbar { width: 5px; }
+        .sidebar::-webkit-scrollbar-thumb { background: #4988C4; border-radius: 3px; }
+        .sidebar::-webkit-scrollbar-track { background: transparent; }
+
+        .sidebar-header {
+            padding: 28px 24px 20px;
+            border-bottom: 1px solid rgba(73,136,196,0.25);
+            background: linear-gradient(180deg, rgba(28,77,141,0.3) 0%, transparent 100%);
+        }
+        .sidebar-header .label {
+            font-size: 0.7em;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #BDE8F5;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .sidebar-header h1 {
+            font-size: 1.15em;
+            color: #FFFFFF;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .sidebar-header .meta {
+            font-size: 0.78em;
+            color: rgba(189,232,245,0.6);
+        }
+        .sidebar-header a {
+            display: inline-block;
+            margin-top: 10px;
+            font-size: 0.8em;
+            color: #BDE8F5;
+            text-decoration: none;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+        .sidebar-header a:hover { opacity: 1; }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 12px 0;
+        }
+
+        .nav-part {
+            margin-bottom: 2px;
+        }
+        .nav-part-header {
+            display: flex;
+            align-items: center;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-size: 0.88em;
+            font-weight: 600;
+            color: rgba(189,232,245,0.85);
+            transition: background 0.2s, color 0.2s;
+            user-select: none;
+            border-left: 3px solid transparent;
+        }
+        .nav-part-header:hover {
+            background: rgba(73,136,196,0.15);
+            color: #FFFFFF;
+        }
+        .nav-part-header.active {
+            background: rgba(73,136,196,0.2);
+            color: #FFFFFF;
+            border-left-color: #BDE8F5;
+        }
+        .nav-part-header .icon {
+            margin-right: 10px;
+            font-size: 1.1em;
+            width: 22px;
+            text-align: center;
+        }
+        .nav-part-header .arrow {
+            margin-left: auto;
+            font-size: 0.7em;
+            transition: transform 0.2s;
+            color: rgba(189,232,245,0.4);
+        }
+        .nav-part-header.expanded .arrow {
+            transform: rotate(90deg);
+        }
+
+        .nav-sub-items {
+            display: none;
+            padding: 2px 0 6px 0;
+        }
+        .nav-sub-items.show {
+            display: block;
+        }
+        .nav-sub-item {
+            display: block;
+            padding: 6px 20px 6px 55px;
+            font-size: 0.8em;
+            color: rgba(189,232,245,0.6);
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+            border-left: 3px solid transparent;
+        }
+        .nav-sub-item:hover {
+            background: rgba(73,136,196,0.12);
+            color: #BDE8F5;
+        }
+        .nav-sub-item.active {
+            background: rgba(73,136,196,0.2);
+            color: #FFFFFF;
+            font-weight: 600;
+            border-left-color: #4988C4;
+        }
+
+        /* ===== HAMBURGER MENU ===== */
+        .hamburger {
+            display: none;
+            position: fixed;
+            top: 12px;
+            left: 12px;
+            z-index: 300;
+            width: 42px;
+            height: 42px;
+            background: #0F2854;
+            border: 1px solid rgba(73,136,196,0.3);
+            border-radius: 8px;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 5px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        .hamburger span {
+            display: block;
+            width: 20px;
+            height: 2px;
+            background: #BDE8F5;
+            border-radius: 1px;
+            transition: all 0.3s;
+        }
+        .hamburger.open span:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 5px);
+        }
+        .hamburger.open span:nth-child(2) {
+            opacity: 0;
+        }
+        .hamburger.open span:nth-child(3) {
+            transform: rotate(-45deg) translate(5px, -5px);
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.3);
+            z-index: 150;
+        }
+
+        /* ===== MAIN CONTENT (iframe) ===== */
+        .main-content {
+            margin-left: 280px;
+            flex: 1;
+            height: 100vh;
+            background: #ffffff;
+        }
+        .main-content iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 900px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .hamburger {
+                display: flex;
+            }
+            .sidebar-overlay.show {
+                display: block;
+            }
+            .main-content {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Hamburger Button (mobile) -->
+    <button class="hamburger" id="hamburger" onclick="toggleSidebar()">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
+    <!-- Sidebar Overlay (mobile) -->
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="label">工作交接手冊</div>
+            <h1>綱要計畫工作交接手冊</h1>
+            <div class="meta">經濟部能源署 節能組 ｜ 115 年 3 月</div>
+            <a href="home.html">&larr; 回到首頁</a>
+        </div>
+        <nav class="sidebar-nav" id="sidebarNav">
+
+            <!-- Part 1 -->
+            <div class="nav-part">
+                <div class="nav-part-header" data-part="part1" data-file="Part1_業務總覽.html" onclick="togglePart(this)">
+                    <span class="icon">&#x1F4CB;</span>
+                    <span>Part 1 業務總覽</span>
+                    <span class="arrow">&#x25B6;</span>
+                </div>
+                <div class="nav-sub-items">
+                    <a class="nav-sub-item" data-file="Part1_業務總覽.html" data-section="s1-1">1.1 計畫概述</a>
+                    <a class="nav-sub-item" data-file="Part1_業務總覽.html" data-section="s1-2">1.2 工作區域規模</a>
+                    <a class="nav-sub-item" data-file="Part1_業務總覽.html" data-section="s1-3">1.3 業務範疇涵蓋面向</a>
+                </div>
+            </div>
+
+            <!-- Part 2 -->
+            <div class="nav-part">
+                <div class="nav-part-header" data-part="part2" data-file="Part2_核心業務說明.html" onclick="togglePart(this)">
+                    <span class="icon">&#x1F4DD;</span>
+                    <span>Part 2 核心業務說明</span>
+                    <span class="arrow">&#x25B6;</span>
+                </div>
+                <div class="nav-sub-items">
+                    <a class="nav-sub-item" data-file="Part2_核心業務說明.html" data-section="s2-1">2.1 年度綱要計畫書彙編</a>
+                    <a class="nav-sub-item" data-file="Part2_核心業務說明.html" data-section="s2-2">2.2 作業計畫彙編</a>
+                    <a class="nav-sub-item" data-file="Part2_核心業務說明.html" data-section="s2-3">2.3 季度執行情形報告</a>
+                    <a class="nav-sub-item" data-file="Part2_核心業務說明.html" data-section="s2-4">2.4 各類意見回復</a>
+                    <a class="nav-sub-item" data-file="Part2_核心業務說明.html" data-section="s2-5">2.5 自行管制初評與特殊績效</a>
+                    <a class="nav-sub-item" data-file="Part2_核心業務說明.html" data-section="s2-6">2.6 立法院預算決議追蹤</a>
+                    <a class="nav-sub-item" data-file="Part2_核心業務說明.html" data-section="s2-7">2.7 綱要數據蒐集與更新</a>
+                    <a class="nav-sub-item" data-file="Part2_核心業務說明.html" data-section="s2-8">2.8 經費動支與預算管理</a>
+                    <a class="nav-sub-item" data-file="Part2_核心業務說明.html" data-section="s2-9">2.9 歸戶作業（GSTP）</a>
+                </div>
+            </div>
+
+            <!-- Part 3 -->
+            <div class="nav-part">
+                <div class="nav-part-header" data-part="part3" data-file="Part3_年度工作時程表.html" onclick="togglePart(this)">
+                    <span class="icon">&#x1F4CA;</span>
+                    <span>Part 3 年度工作時程表</span>
+                    <span class="arrow">&#x25B6;</span>
+                </div>
+                <div class="nav-sub-items">
+                    <a class="nav-sub-item" data-file="Part3_年度工作時程表.html" data-section="s3-1">3.1 月度工作時程</a>
+                    <a class="nav-sub-item" data-file="Part3_年度工作時程表.html" data-section="s3-2">3.2 工作密集期提醒</a>
+                </div>
+            </div>
+
+            <!-- Part 4 -->
+            <div class="nav-part">
+                <div class="nav-part-header" data-part="part4" data-file="Part4_檔案索引對照表.html" onclick="togglePart(this)">
+                    <span class="icon">&#x1F4C1;</span>
+                    <span>Part 4 檔案索引對照表</span>
+                    <span class="arrow">&#x25B6;</span>
+                </div>
+                <div class="nav-sub-items">
+                    <a class="nav-sub-item" data-file="Part4_檔案索引對照表.html" data-section="s4-1">4.1 各資料夾對應業務</a>
+                    <a class="nav-sub-item" data-file="Part4_檔案索引對照表.html" data-section="s4-2">4.2 資料夾命名規則</a>
+                </div>
+            </div>
+
+            <!-- Part 5 -->
+            <div class="nav-part">
+                <div class="nav-part-header" data-part="part5" data-file="Part5_作業流程圖.html" onclick="togglePart(this)">
+                    <span class="icon">&#x1F517;</span>
+                    <span>Part 5 作業流程圖</span>
+                    <span class="arrow">&#x25B6;</span>
+                </div>
+                <div class="nav-sub-items">
+                    <a class="nav-sub-item" data-file="Part5_作業流程圖.html" data-section="s5-1">5.1 年度 PDCA 循環</a>
+                    <a class="nav-sub-item" data-file="Part5_作業流程圖.html" data-section="s5-2">5.2 季報彙編流程</a>
+                    <a class="nav-sub-item" data-file="Part5_作業流程圖.html" data-section="s5-3">5.3 計畫書審查流程</a>
+                    <a class="nav-sub-item" data-file="Part5_作業流程圖.html" data-section="s5-4">5.4 GSTP 歸戶填報流程</a>
+                    <a class="nav-sub-item" data-file="Part5_作業流程圖.html" data-section="s5-5">5.5 績效評估與意見回復</a>
+                </div>
+            </div>
+
+            <!-- Part 6 -->
+            <div class="nav-part">
+                <div class="nav-part-header" data-part="part6" data-file="Part6_關鍵聯絡人.html" onclick="togglePart(this)">
+                    <span class="icon">&#x1F4DE;</span>
+                    <span>Part 6 關鍵聯絡人</span>
+                    <span class="arrow">&#x25B6;</span>
+                </div>
+                <div class="nav-sub-items">
+                    <a class="nav-sub-item" data-file="Part6_關鍵聯絡人.html" data-section="s6-1">6.1 聯絡人資料</a>
+                    <a class="nav-sub-item" data-file="Part6_關鍵聯絡人.html" data-section="s6-2">6.2 內部單位</a>
+                    <a class="nav-sub-item" data-file="Part6_關鍵聯絡人.html" data-section="s6-3">6.3 外部單位</a>
+                </div>
+            </div>
+
+            <!-- Part 7 -->
+            <div class="nav-part">
+                <div class="nav-part-header" data-part="part7" data-file="Part7_常見問題FAQ.html" onclick="togglePart(this)">
+                    <span class="icon">&#x1F50D;</span>
+                    <span>Part 7 常見問題 FAQ</span>
+                    <span class="arrow">&#x25B6;</span>
+                </div>
+                <div class="nav-sub-items">
+                    <a class="nav-sub-item" data-file="Part7_常見問題FAQ.html" data-section="s7-1">7.1 季報與審查相關</a>
+                    <a class="nav-sub-item" data-file="Part7_常見問題FAQ.html" data-section="s7-2">7.2 資料管理相關</a>
+                    <a class="nav-sub-item" data-file="Part7_常見問題FAQ.html" data-section="s7-3">7.3 經費與系統相關</a>
+                    <a class="nav-sub-item" data-file="Part7_常見問題FAQ.html" data-section="s7-4">7.4 新手上路</a>
+                </div>
+            </div>
+
+            <!-- Part 8 -->
+            <div class="nav-part">
+                <div class="nav-part-header" data-part="part8" data-file="Part8_重要提醒.html" onclick="togglePart(this)">
+                    <span class="icon">&#x1F3AF;</span>
+                    <span>Part 8 重要提醒</span>
+                    <span class="arrow">&#x25B6;</span>
+                </div>
+                <div class="nav-sub-items">
+                    <a class="nav-sub-item" data-file="Part8_重要提醒.html" data-section="s8-1">8.1 版本管理原則</a>
+                    <a class="nav-sub-item" data-file="Part8_重要提醒.html" data-section="s8-2">8.2 時程控制要點</a>
+                    <a class="nav-sub-item" data-file="Part8_重要提醒.html" data-section="s8-3">8.3 數據管理要點</a>
+                    <a class="nav-sub-item" data-file="Part8_重要提醒.html" data-section="s8-4">8.4 溝通協調要點</a>
+                </div>
+            </div>
+
+        </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content" id="mainContent">
+        <iframe id="contentFrame" src="Part1_業務總覽.html"></iframe>
+    </main>
+
+    <script>
+        const iframe = document.getElementById('contentFrame');
+        let currentFile = 'Part1_業務總覽.html';
+
+        function loadPart(file, sectionId) {
+            const target = sectionId ? file + '#' + sectionId : file;
+            if (currentFile !== file) {
+                currentFile = file;
+                iframe.src = target;
+            } else {
+                iframe.src = target;
+            }
+        }
+
+        function togglePart(header) {
+            const subItems = header.nextElementSibling;
+            const isExpanded = header.classList.contains('expanded');
+
+            if (isExpanded) {
+                header.classList.remove('expanded');
+                subItems.classList.remove('show');
+            } else {
+                header.classList.add('expanded');
+                subItems.classList.add('show');
+            }
+
+            const file = header.getAttribute('data-file');
+            if (file) {
+                loadPart(file);
+                updateActiveState(header.getAttribute('data-part'), null);
+            }
+        }
+
+        document.querySelectorAll('.nav-sub-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const file = this.getAttribute('data-file');
+                const sectionId = this.getAttribute('data-section');
+                if (file) {
+                    loadPart(file, sectionId);
+                    const partHeader = this.closest('.nav-part').querySelector('.nav-part-header');
+                    updateActiveState(partHeader.getAttribute('data-part'), this);
+                }
+                if (window.innerWidth <= 900) {
+                    toggleSidebar();
+                }
+            });
+        });
+
+        function updateActiveState(activePart, activeSubItem) {
+            document.querySelectorAll('.nav-part-header').forEach(h => {
+                h.classList.toggle('active', h.getAttribute('data-part') === activePart);
+            });
+            document.querySelectorAll('.nav-sub-item').forEach(s => {
+                s.classList.toggle('active', s === activeSubItem);
+            });
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const hamburger = document.getElementById('hamburger');
+            const overlay = document.getElementById('sidebarOverlay');
+            sidebar.classList.toggle('open');
+            hamburger.classList.toggle('open');
+            overlay.classList.toggle('show');
+        }
+
+        (function() {
+            const firstHeader = document.querySelector('.nav-part-header');
+            if (firstHeader) {
+                firstHeader.classList.add('expanded', 'active');
+                firstHeader.nextElementSibling.classList.add('show');
+            }
+        })();
+    </script>
+</body>
+</html>

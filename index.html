@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>綱要計畫工作交接手冊 - 登入</title>
+    <script src="auth.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Microsoft JhengHei', 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0F2854 0%, #1C4D8D 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .login-card {
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 20px;
+            padding: 48px 40px;
+            width: 100%;
+            max-width: 420px;
+            margin: 20px;
+            text-align: center;
+            animation: fadeIn 0.6s ease;
+        }
+        .login-card h1 {
+            color: #fff;
+            font-size: 1.6em;
+            margin-bottom: 8px;
+        }
+        .login-card .subtitle {
+            color: #BDE8F5;
+            font-size: 0.9em;
+            margin-bottom: 32px;
+            opacity: 0.8;
+        }
+        .login-card .icon {
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+        .input-group {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 12px;
+            background: rgba(255,255,255,0.06);
+            color: #fff;
+            font-size: 1em;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        .input-group input::placeholder {
+            color: rgba(189,232,245,0.5);
+        }
+        .input-group input:focus {
+            border-color: #BDE8F5;
+        }
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #4988C4, #1C4D8D);
+            color: #fff;
+            font-size: 1.05em;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(73,136,196,0.4);
+        }
+        .login-btn:active {
+            transform: translateY(0);
+        }
+        .error-msg {
+            color: #ff6b6b;
+            font-size: 0.88em;
+            margin-top: 14px;
+            min-height: 20px;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+        .shake { animation: shake 0.3s ease; }
+    </style>
+</head>
+<body>
+    <div class="login-card" id="loginCard">
+        <div class="icon">&#x1F512;</div>
+        <h1>綱要計畫工作交接手冊</h1>
+        <div class="subtitle">請輸入密碼以存取文件</div>
+        <form id="loginForm" onsubmit="handleLogin(event)">
+            <div class="input-group">
+                <input type="password" id="passwordInput" placeholder="請輸入密碼" autofocus autocomplete="off">
+            </div>
+            <button type="submit" class="login-btn">進入手冊</button>
+        </form>
+        <div class="error-msg" id="errorMsg"></div>
+    </div>
+
+    <script>
+        // If already authenticated, go to index
+        if (isAuthenticated()) {
+            window.location.href = 'home.html';
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const password = document.getElementById('passwordInput').value;
+            const errorMsg = document.getElementById('errorMsg');
+            const card = document.getElementById('loginCard');
+
+            if (await checkPassword(password)) {
+                setAuthenticated();
+                window.location.href = 'home.html';
+            } else {
+                errorMsg.textContent = '密碼錯誤，請重新輸入';
+                card.classList.add('shake');
+                setTimeout(() => card.classList.remove('shake'), 300);
+                document.getElementById('passwordInput').value = '';
+                document.getElementById('passwordInput').focus();
+            }
+        }
+    </script>
+</body>
+</html>
